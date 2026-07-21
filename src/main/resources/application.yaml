@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: logistic-system
+
+mqtt:
+  host: ${MQTT_BROKER_HOST:localhost}
+  port: ${MQTT_BROKER_PORT:1883}
+  client-id: logistic-system
+  topic: storage/sensors/temperature
