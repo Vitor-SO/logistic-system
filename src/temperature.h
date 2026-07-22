@@ -3,13 +3,16 @@
 
 #include <random>
 
-class TemperatureSensor {
+class TemperatureSensor
+{
 public:
-    TemperatureSensor(float initial = 25.0f, float drift = 0.5f)
-        : value_(initial), drift_(drift), gen_(std::random_device{}()), dist_(-drift_, drift_) {}
+    TemperatureSensor(float initial = 25.0f, float drift = 2.0f)
+        : value_(initial), drift_(drift), gen_(std::random_device{}()) {}
 
-    float read() {
-        value_ += dist_(gen_);
+    float read()
+    {
+        std::normal_distribution<float> dist(0.0f, 1.0f);
+        value_ += drift_ + dist(gen_);
         return value_;
     }
 
@@ -17,7 +20,6 @@ private:
     float value_;
     float drift_;
     std::mt19937 gen_;
-    std::uniform_real_distribution<float> dist_;
 };
 
 #endif
