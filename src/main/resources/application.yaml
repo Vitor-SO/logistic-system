@@ -6,4 +6,9 @@ mqtt:
   host: ${MQTT_BROKER_HOST:localhost}
   port: ${MQTT_BROKER_PORT:1883}
   client-id: logistic-system
-  topic: storage/sensors/temperature
+
+influxdb:
+  url: ${INFLUXDB_URL:http://localhost:8086}
+  token: ${INFLUXDB_TOKEN:logistic-token}
+  org: ${INFLUXDB_ORG:logistic}
+  bucket: ${INFLUXDB_BUCKET:temperature}

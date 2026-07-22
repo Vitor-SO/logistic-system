@@ -1,0 +1,59 @@
+{
+  "title": "Temperature Monitor",
+  "uid": "temperature-monitor",
+  "version": 1,
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "Current Temperature",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 0 },
+      "id": 1,
+      "datasource": { "type": "grafana-mqtt-datasource", "uid": "mqtt-datasource-uid" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 30 },
+              { "color": "red", "value": 40 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "topic": "storage/sensors/temperature"
+        }
+      ]
+    },
+    {
+      "title": "Temperature Over Time",
+      "type": "timeseries",
+      "gridPos": { "h": 16, "w": 18, "x": 6, "y": 0 },
+      "id": 2,
+      "datasource": { "type": "grafana-mqtt-datasource", "uid": "mqtt-datasource-uid" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 30 },
+              { "color": "red", "value": 40 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "topic": "storage/sensors/temperature"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39
+}

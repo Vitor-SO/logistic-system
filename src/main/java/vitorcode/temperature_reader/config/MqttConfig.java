@@ -4,16 +4,15 @@ import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
+import org.springframework.integration.config.EnableIntegration;
 import org.springframework.integration.mqtt.core.DefaultMqttPahoClientFactory;
 import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
-import org.springframework.integration.mqtt.outbound.MqttPahoMessageHandler;
 import org.springframework.messaging.MessageChannel;
-import org.springframework.messaging.MessageHandler;
 
 @Configuration
+@EnableIntegration
 public class MqttConfig {
 
     @Value("${mqtt.host}")
@@ -24,6 +23,9 @@ public class MqttConfig {
 
     @Value("${mqtt.client-id}")
     private String clientId;
+
+    private static final String TEMPERATURE_TOPIC = "storage/sensors/temperature";
+    private static final String ALERT_TOPIC = "storage/sensors/alerts/high";
 
     @Bean
     public MqttPahoClientFactory mqttClientFactory() {
@@ -37,17 +39,31 @@ public class MqttConfig {
     }
 
     @Bean
-    public MessageChannel mqttInputChannel() {
+    public MessageChannel temperatureChannel() {
         return new DirectChannel();
     }
 
     @Bean
-    public MqttPahoMessageDrivenChannelAdapter inboundAdapter(
-            MqttPahoClientFactory factory,
-            @Value("${mqtt.topic}") String topic) {
+    public MessageChannel alertChannel() {
+        return new DirectChannel();
+    }
+
+    @Bean
+    public MqttPahoMessageDrivenChannelAdapter temperatureAdapter(
+            MqttPahoClientFactory factory) {
         var adapter = new MqttPahoMessageDrivenChannelAdapter(
-                clientId, factory, topic);
-        adapter.setOutputChannel(mqttInputChannel());
+                clientId + "-temp", factory, TEMPERATURE_TOPIC);
+        adapter.setOutputChannel(temperatureChannel());
+        adapter.setCompletionTimeout(15000);
+        return adapter;
+    }
+
+    @Bean
+    public MqttPahoMessageDrivenChannelAdapter alertAdapter(
+            MqttPahoClientFactory factory) {
+        var adapter = new MqttPahoMessageDrivenChannelAdapter(
+                clientId + "-alert", factory, ALERT_TOPIC);
+        adapter.setOutputChannel(alertChannel());
         adapter.setCompletionTimeout(15000);
         return adapter;
     }
